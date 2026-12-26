@@ -179,6 +179,12 @@ body[data-view] .top,body[data-view] .place,body[data-view] .guide,body[data-vie
 .tools[aria-labelledby=tab-palm]{grid-template-columns:repeat(4,minmax(0,1fr))}
 html .tabs,html[data-mobile=true] .tabs{grid-template-columns:repeat(6,minmax(0,1fr))}html[data-mobile=true] .tab{flex-direction:column;gap:1px;font-size:11px;padding:3px 0}@media(max-width:620px){html .tab{flex-direction:column;gap:1px;font-size:11px;padding:3px 0}}
 </style>
+<style>
+body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+img,svg,canvas,a{-webkit-user-drag:none}
+input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+</style>
+<script>addEventListener('dragstart',e=>{if(!e.target.closest?.('input,textarea,[contenteditable]'))e.preventDefault()})</script>
 </head>
 <body>
 <div id="intro" role="status" aria-label="Starting HarborStead">
@@ -552,8 +558,6 @@ Object.assign(paths,{
 const icon=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[n]||''}</svg>`;
 $$('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon));
 const defs={
- tiki:{label:'Tiki bar',icon:'shop',color:'gold',price:900,size:[1,1],desc:'Palm Isle only. Earns $45 a day per level.'},
- surf:{label:'Surf shop',icon:'shop',color:'blue',price:1500,size:[1,1],desc:'Palm Isle only. Earns $80 a day per level.'},
  inspect:{label:'Inspect',icon:'inspect',color:'blue',hint:'Inspect a lot or resident'},
  people:{label:'Residents',icon:'users',color:'mint',hint:'View the resident journal'},
  road:{label:'Road',icon:'road',color:'blue',price:65,desc:'Connect buildings to the harbor road network.'},
@@ -583,37 +587,7 @@ Object.assign(defs,{
 });
 const lotStyles={home:{color:0x497453,pattern:'corners'},shop:{color:0xbd742f,pattern:'dashed'},park:{color:0x417c6c,pattern:'posts'},civic:{color:0x46758b,pattern:'double'},station:{color:0x966844,pattern:'dashed'},clinic:{color:0x9f605d,pattern:'double'},workshop:{color:0x836448,pattern:'corners'},library:{color:0x775887,pattern:'double'},train:{color:0x466a8a,pattern:'dashed'},airport:{color:0x95723b,pattern:'corners'}};
 Object.assign(lotStyles,{garden:{color:0x598746,pattern:'posts'},cafe:{color:0xad6454,pattern:'dashed'},solar:{color:0xc9a243,pattern:'corners'},wind:{color:0x6aa58a,pattern:'dashed'},tidal:{color:0x4a85a6,pattern:'double'}});
-// Palm Isle buildings: [label, price, daily income, width, depth, icon, shapes]. Each shape is [geometry, color, x, y, z, width, height, depth].
-const PALM=(()=>{
-const wood=0x9a7048,cream=0xfff1d6,coral=0xf4715f,teal=0x3fb6b9,sun=0xf6c945,leaf=0x46a460,white=0xffffff,stone=0x9aa0a6,sand=0xe8cf8f,pink=0xf08bb4,blue=0x3d7fc4,dark=0x5a4636;
-const box=(c,x,y,z,w,h,d)=>['box',c,x,y,z,w,h,d],cyl=(c,x,y,z,w,h,d=w)=>['cyl',c,x,y,z,w,h,d],ball=(c,x,y,z,w,h=w,d=w)=>['ball',c,x,y,z,w,h,d];
-const posts=(r,h)=>[-r,r].flatMap(x=>[-r,r].map(z=>cyl(wood,x,h/2,z,.12,h)));
-const stall=(top,counter)=>[...posts(.7,1.4),box(counter,0,.45,.5,1.6,.7,.4),box(top,0,1.5,0,1.9,.2,1.8),box(white,0,1.62,0,1.3,.14,1.2)];
-const house=(wall,roof)=>[box(wall,0,.6,0,1.6,1.2,1.4),box(roof,0,1.33,0,1.9,.24,1.7),box(roof,0,1.58,0,1.2,.28,1),box(dark,0,.36,.72,.42,.72,.05),box(teal,.5,.72,.72,.34,.34,.05)];
-const PALM={
- coconut:['Coconut stand',600,30,1,1,'shop',[...stall(leaf,wood),ball(dark,-.4,.98,.5,.22),ball(dark,0,.98,.5,.22),ball(dark,.4,.98,.5,.22)]],
- juice:['Juice bar',800,42,1,1,'shop',[...stall(coral,sun),cyl(sun,-.4,1,.5,.2,.4),cyl(pink,.4,1,.5,.2,.4)]],
- icecream:['Ice cream cart',700,36,1,1,'shop',[box(pink,0,.55,0,1.1,.7,.8),cyl(dark,-.4,.2,.42,.35,.1),cyl(dark,.4,.2,.42,.35,.1),cyl(wood,0,1.3,0,.08,1),cyl(white,0,1.85,0,1.6,.18),ball(sun,0,2.05,0,.3)]],
- hut:['Beach hut',1100,58,1,1,'home',house(cream,sand)],
- bungalow:['Bungalow',1400,75,2,1,'home',[box(wood,0,.15,0,4.2,.3,1.8),box(cream,-.5,.8,0,2.4,1,1.4),box(coral,-.5,1.42,0,2.8,.26,1.8),box(white,1.4,.35,.2,.9,.14,.6),...posts(.7,.5)]],
- pineapple:['Pineapple house',2200,120,1,1,'home',[ball(sun,0,.9,0,1.5,1.9,1.5),box(dark,0,.4,.74,.4,.7,.08),ball(teal,.38,1.15,.62,.3),ball(leaf,0,2,0,.7,.45,.7),ball(leaf,0,2.35,0,.3,.55,.3)]],
- shells:['Shell shop',1200,64,1,1,'shop',[...house(pink,white),ball(cream,0,1.95,0,.75,.55,.25)]],
- fishmarket:['Fish market',1800,100,2,1,'shop',[box(blue,0,.6,-.3,3.8,1.2,.9),box(white,0,1.35,0,4.2,.2,1.8),box(wood,0,.4,.55,3.6,.6,.4),...[-1.2,-.4,.4,1.2].map(x=>ball(stone,x,.82,.55,.55,.2,.25))]],
- lifeguard:['Lifeguard tower',900,44,1,1,'park',[...posts(.5,1.3),box(white,0,1.35,0,1.4,.14,1.4),box(coral,0,1.85,-.15,1.1,.9,.9),box(white,0,2.4,-.1,1.5,.18,1.3),box(wood,0,.65,.85,.4,.1,.9)]],
- lounge:['Beach lounge',650,32,1,1,'park',[cyl(wood,0,.8,0,.1,1.6),cyl(coral,0,1.65,0,1.9,.18),cyl(white,0,1.79,0,1,.16),box(teal,-.6,.25,.4,.4,.14,1),box(sun,.6,.25,.4,.4,.14,1)]],
- torches:['Torch garden',500,24,1,1,'park',[cyl(sand,0,.08,0,1.9,.1),...[-.6,.6].flatMap(x=>[-.6,.6].flatMap(z=>[cyl(wood,x,.7,z,.12,1.3),ball(0xff8a2a,x,1.48,z,.25,.38,.25)])),ball(leaf,0,.35,0,.8,.55,.8)]],
- pool:['Lagoon pool',2600,140,2,2,'park',[box(cream,0,.12,0,4.4,.2,4.4),box(0x42c9e0,0,.25,0,3.6,.08,3.6),ball(pink,.6,.38,.5,.8,.2,.8),box(white,-1.1,.5,-1.6,.5,.7,.5),box(coral,-1.1,.65,-1,.45,.1,.9)]],
- totem:['Island totem',750,35,1,1,'park',[box(0xb45c3c,0,.45,0,.8,.8,.7),box(teal,0,1.25,0,.9,.75,.7),box(sun,0,2,0,.7,.7,.6),box(leaf,0,2.1,0,1.6,.18,.25),...[-.17,.17].map(x=>ball(white,x,2.1,.32,.18))]],
- light:['Island lighthouse',3200,170,1,1,'bolt',[cyl(white,0,.6,0,1.3,1.2),cyl(coral,0,1.55,0,1.1,.7),cyl(white,0,2.25,0,.95,.7),cyl(dark,0,2.66,0,1.2,.12),cyl(sun,0,2.95,0,.65,.46),ball(coral,0,3.25,0,.8,.5,.8)]],
- volcano:['Mini volcano',5000,270,2,2,'park',[cyl(0x6d5a52,0,.4,0,4.2,.8),cyl(0x79645a,0,1.1,0,3,.7),cyl(0x86705f,0,1.75,0,1.9,.7),cyl(0xff6a2a,0,2.13,0,1.1,.12),ball(0xd8d8d8,.1,2.8,0,.7),ball(0xeeeeee,.45,3.3,0,.95)]],
- museum:['Treasure museum',4200,230,2,2,'library',[box(cream,0,.8,-.2,3.8,1.6,3),box(teal,0,1.75,-.2,4.2,.3,3.4),box(sun,0,2.1,-.2,2,.4,1.6),...[-1.4,-.5,.5,1.4].map(x=>cyl(white,x,.75,1.55,.24,1.5)),box(white,0,1.55,1.55,3.6,.18,.5)]],
- aquarium:['Aquarium',6000,330,2,2,'library',[box(blue,0,.8,0,3.8,1.6,3.4),ball(0x7fd8e8,0,1.6,0,3,2,3),box(white,0,.45,1.75,1,.9,.1),ball(sun,.9,1,1.75,.6,.35,.12),ball(coral,-1,1.15,1.75,.55,.3,.12)]],
- resort:['Palm resort',9000,500,2,2,'home',[box(cream,-.3,1.3,-.6,3.4,2.6,1.8),box(coral,-.3,2.72,-.6,3.8,.24,2.2),...[.6,1.4,2.2].flatMap(y=>[-1.4,-.5,.4,1.1].map(x=>box(teal,x,y,.33,.4,.4,.05))),box(0x42c9e0,.3,.14,1.2,2.8,.14,1.1),ball(leaf,1.9,1.5,-.4,.9,.35,.9),cyl(wood,1.9,.7,-.4,.16,1.4)]]
-};
-for(const [id,[label,price,income,w,h,ic]] of Object.entries(PALM))defs[id]={label,icon:ic,color:'mint',price,income,size:[w,h],desc:`Palm Isle only. Earns $${income} a day per level.`};
-Object.assign(defs.tiki,{income:45});Object.assign(defs.surf,{income:80});
-return PALM;
-})();
+const PALM={};
 const DECOR={};{const box=(c,x,y,z,w,h,d)=>['box',c,x,y,z,w,h,d],ball=(c,x,y,z,w,h=w,d=w)=>['ball',c,x,y,z,w,h,d],B=box,O=ball,C=(c,x,y,z,w,h,d=w)=>['cyl',c,x,y,z,w,h,d],R=(c,x,y,z,w,h,d=w)=>['roof',c,x,y,z,w,h,d],wd=0x9a7048,dk=0x3f4a4a,gr=0x5f9a58,st=0xb9bab0,wh=0xf6f1e4,rd=0xe0685a,bl=0x4fb4d0,ye=0xf2c14e,pk=0xe99ab4;
 const add=(id,label,price,parts)=>DECOR[id]=[label,price,0,1,1,'park',parts];
 add('bench','Bench',60,[B(wd,0,.35,0,1.2,.1,.4),B(wd,0,.65,-.2,1.2,.35,.08),B(dk,-.5,.17,0,.08,.34,.35),B(dk,.5,.17,0,.08,.34,.35)]);
@@ -643,7 +617,7 @@ add('campfire','Fire pit',70,[C(st,0,.1,0,.9,.2),R(rd,0,.45,0,.45,.6),R(ye,0,.4,
 DECOR.swimpool=['Swimming pool',1800,0,4,4,'park',[box(0xe8e2d0,0,.1,0,7,.2,7),box(0x42c4e8,-.4,.22,.6,4.8,.06,4.6),...[-1.4,-.4,.6].map(x=>box(0xffffff,x,.26,.6,.06,.02,4.6)),box(0xf6f1e4,0,.65,-2.6,5,1,1.3),box(0xe0685a,0,1.25,-2.6,5.3,.22,1.6),box(0xffffff,2.6,.55,-.4,.12,.9,.12),box(0xffffff,2.6,.55,.6,.12,.9,.12),box(0xf2c14e,2.6,1.05,.1,.5,.1,1.3),ball(0xe99ab4,.6,.33,1.5,.7,.18,.7)]];}
 for(const [id,[label,price,,w,h,ic]] of Object.entries(DECOR))defs[id]={label,icon:ic,color:'mint',price,income:0,size:[w,h],desc:id==='swimpool'?'A pool with a changing house and diving deck.':'A decorative prop for your harbor.'};
 defs.paint={label:'Paint',icon:'inspect',color:'blue',hint:'Tap a building, road or plot to recolor it.'};
-const palmOnly=name=>name==='tiki'||name==='surf'||Object.prototype.hasOwnProperty.call(PALM,name);
+const palmOnly=()=>false;
 const categories=[
  {id:'manage',label:'Manage',icon:'inspect',tools:['inspect','move','turn','people','expansion']},{id:'roads',label:'Roads',icon:'road',tools:['road','tram']},
  {id:'buildings',label:'Buildings',icon:'home',tools:['home','shop','park','garden','cafe','civic','clinic','workshop','library','swimpool']},
@@ -709,7 +683,8 @@ let away=true; // stays true until offline earnings are claimed
 let visiting=false; // never write to storage while visiting
 const save=()=>{if(visiting)return false;if(!away)city.lastSeen=Date.now();try{localStorage.setItem('harborstead-city-v2',JSON.stringify(city));return true}catch{return false}};
 function sanitizeCity(){
- const ok=k=>/^-?\d+,-?\d+$/.test(k),tiles={};
+ const ok=k=>/^-?\d+,-?\d+$/.test(k),tiles={},gone={coconut:600,juice:800,icecream:700,hut:1100,bungalow:1400,pineapple:2200,shells:1200,fishmarket:1800,lifeguard:900,lounge:650,torches:500,pool:2600,totem:750,light:3200,volcano:5000,museum:4200,aquarium:6000,resort:9000,tiki:900,surf:1500};
+ for(const e of Object.values(city.tiles||{}))if(gone[e?.t])city.cash+=gone[e.t];
  for(const [k,e] of Object.entries(city.tiles||{}))if(ok(k)&&e&&(['old','station','power','plant'].includes(e.t)||defs[e.t]?.price)){e.lv=clamp(Math.floor(e.lv)||1,1,9);tiles[k]=e}
  city.tiles=tiles;
  for(const m of ['lines','tracks'])city[m]=Object.fromEntries(Object.keys(city[m]&&typeof city[m]==='object'?city[m]:{}).filter(ok).map(k=>[k,true]));
@@ -948,7 +923,7 @@ function openResidents(id){if(visiting)return;const s=stats(),p=s.people.find(p=
  if(id){const b=$(`#roster [data-resident="${p.id}"]`);b?.focus()}
 }
 $('#residents').onclick=()=>openResidents();
-$('#settings').onclick=()=>{if(visiting)return;const s=stats(); showDialog(`<h2 id="dialogTitle">City settings</h2><p>Balance taxes with happiness. A copy of your city is saved in this browser after each change.</p><div class="settings-row"><span>Appearance</span><button class="toggle" id="theme" aria-pressed="${city.dark}">${icon('moon')} Dark mode</button></div><div class="settings-row"><span>Weather events</span><button class="toggle" id="wxToggle" aria-pressed="${city.weatherOn}">${icon('rain')} Weather</button></div><div class="settings-row"><span>Mobile mode</span><button class="toggle" id="mobToggle" aria-pressed="${mobileOn()}">${icon('cursor')} Touch</button></div><div class="settings-row"><span>Music</span><button class="toggle" id="musicToggle" aria-pressed="${sfx.S.music}">${icon('music')} Music</button></div><input id="musicVol" type="range" min="0" max="100" value="${Math.round(sfx.S.musicVol*100)}" aria-label="Music volume"><small class="credit">Music: “Beach Vibes” by The Mountain, “Chillwave” by The Mountain, “Lofi Beats Feeling” by Sub-Clair, “Technology” by Sub-Clair</small><div class="settings-row"><span>Sound effects</span><button class="toggle" id="sfxToggle" aria-pressed="${sfx.S.sfx}">${icon('sound')} Sound</button></div><input id="sfxVol" type="range" min="0" max="100" value="${Math.round(sfx.S.sfxVol*100)}" aria-label="Effects volume"><label for="tax">Local tax rate <output id="taxVal">${city.tax}%</output></label><input id="tax" type="range" min="0" max="20" value="${city.tax}"><div class="details"><span>Net income / day</span><b id="income">${currency(s.revenue)}</b><span>Housing capacity</span><b>${s.capacity}</b><span>Available jobs</span><b>${s.jobs}</b><span>Power generated</span><b>${s.supply} units</b></div><h3>Island codes</h3><button class="primary" id="shareIsland">Get my island code</button><button class="primary" id="visitIsland">Visit a friend</button><button class="primary" id="saveCity">Save city</button><button class="primary danger" id="reset">Start over</button>`);
+$('#settings').onclick=()=>{if(visiting)return;const s=stats(); showDialog(`<h2 id="dialogTitle">City settings</h2><p>Balance taxes with happiness. A copy of your city is saved in this browser after each change.</p><div class="settings-row"><span>Appearance</span><button class="toggle" id="theme" aria-pressed="${city.dark}">${icon('moon')} Dark mode</button></div><div class="settings-row"><span>Weather events</span><button class="toggle" id="wxToggle" aria-pressed="${city.weatherOn}">${icon('rain')} Weather</button></div><div class="settings-row"><span>Mobile mode</span><button class="toggle" id="mobToggle" aria-pressed="${mobileOn()}">${icon('cursor')} Touch</button></div><div class="settings-row"><span>Music</span><button class="toggle" id="musicToggle" aria-pressed="${sfx.S.music}">${icon('music')} Music</button></div><input id="musicVol" type="range" min="0" max="100" value="${Math.round(sfx.S.musicVol*100)}" aria-label="Music volume"><small class="credit">Music: “Beach Vibes” by The Mountain, “Chillwave” by The Mountain, “Lofi Beats Feeling” by Sub-Clair, “Technology” by Sub-Clair, “Beach Resort” by PurrpleCat, “Discovery” by PurrpleCat</small><div class="settings-row"><span>Sound effects</span><button class="toggle" id="sfxToggle" aria-pressed="${sfx.S.sfx}">${icon('sound')} Sound</button></div><input id="sfxVol" type="range" min="0" max="100" value="${Math.round(sfx.S.sfxVol*100)}" aria-label="Effects volume"><label for="tax">Local tax rate <output id="taxVal">${city.tax}%</output></label><input id="tax" type="range" min="0" max="20" value="${city.tax}"><div class="details"><span>Net income / day</span><b id="income">${currency(s.revenue)}</b><span>Housing capacity</span><b>${s.capacity}</b><span>Available jobs</span><b>${s.jobs}</b><span>Power generated</span><b>${s.supply} units</b></div><h3>Island codes</h3><button class="primary" id="shareIsland">Get my island code</button><button class="primary" id="visitIsland">Visit a friend</button><button class="primary" id="saveCity">Save city</button><button class="primary danger" id="reset">Start over</button>`);
  wireCodes();
  $('#theme').onclick=()=>{city.dark=!city.dark;$('#theme').setAttribute('aria-pressed',String(city.dark));updatePrefs();applyLighting();save()};
  $('#wxToggle').onclick=()=>{city.weatherOn=!city.weatherOn;$('#wxToggle').setAttribute('aria-pressed',String(city.weatherOn));if(!city.weatherOn){const had=city.weather.type!=='clear';city.weather={type:'clear',left:0};if(had)rebuild()}save();updateUI()};
@@ -962,11 +937,11 @@ $('#settings').onclick=()=>{if(visiting)return;const s=stats(); showDialog(`<h2 
  $('#reset').onclick=()=>{showDialog('<h2 id="dialogTitle">Start a new island?</h2><p>This removes your current city and restarts Rosie’s tutorial.</p><button class="primary danger" id="confirmReset">Reset HarborStead</button><button class="primary" id="cancelReset">Keep my city</button>');$('#cancelReset').focus();$('#cancelReset').onclick=()=>{$('#settings').click();$('#tax').focus()};$('#confirmReset').onclick=()=>{city={...fresh(),dark:city.dark,dragPlace:city.dragPlace,mobile:city.mobile,weatherOn:city.weatherOn};history.length=0;moving=null;dialog.close();showTown();askTown();guideOpen=true;$('#guide').hidden=false;$('#showGuide').hidden=true;setTool('inspect');changed();resetCamera();notify('Welcome back to the Founding Isle.')}};
 };
 function inspect(x,z,e){if(visiting)return;const k=key(x,z), wire=city.lines[k],grid=powerGrid();if(!e&&wire)e={t:'line',lv:1};const d=defs[e?.t];if(!e){notify('Empty land · choose a tool from the build menu.');return}
- const plant=e.t==='station', up=plant||(!!powerUse[e.t]&&e.lv<2),price=plant?800+400*e.lv:Math.round((d?.price||0)*.85);
+ const plant=e.t==='station', up=plant||(!!powerUse[e.t]&&e.lv<5),price=plant?800+400*e.lv:Math.round((d?.price||0)*.85*e.lv);
  const title={home:'Coastal cottage',shop:'Harbor market',park:'Island park',old:'Abandoned cottage'}[e.t]||d.label;
  const roadside=!!powerUse[e.t], occupants=city.residents.filter(r=>r.home===k);
  const plantDetails=plant?`<span>Plant limit</span><b>${grid.supply} units</b><span>Delivered / required</span><b>${grid.delivered} / ${grid.demand} units</b><span>Spare output</span><b>${grid.supply-grid.delivered} units</b>`:'';
- showDialog(`<h2 id="dialogTitle">${title}</h2><p>${d?.desc||'An empty, weathered cottage. Demolish it to reclaim the lot.'}</p><div class="details"><span>Tile</span><b>${x}, ${z}</b>${roadside?`<span>Harbor connection</span><b>${connected(x,z,network())?'Connected':'Not connected'}</b><span>Electricity</span><b>${grid.powered.has(k)?'Powered':'Unpowered'}</b><span>Power needed</span><b>${powerUse[e.t]*e.lv} units</b>`:''}${e.t==='road'?`<span>Harbor connection</span><b>${network().has(k)?'Connected':'Not connected'}</b>`:''}${wire?`<span>Power line</span><b>${grid.liveLines.has(k)?'Live':'Offline'}</b>`:''}${plantDetails}${d?.gen?`<span>Output</span><b>${d.gen*e.lv} units</b>`:''}<span>Footprint</span><b>${shape(e).join(' × ')}</b>${d&&!['road','line'].includes(e.t)?`<span>Level</span><b>${e.lv}</b>`:''}${rotatable(e.t)?`<span>Orientation</span><b>${(e.r||0)*90}°</b>`:''}${e.t==='home'?`<span>Occupants</span><b>${occupants.length} / ${8*e.lv}</b>`:''}</div>${occupants.length?`<button class="primary" id="viewHousehold">View ${nameOf(occupants[0].id)} in the journal</button>`:''}${up?`<button class="primary" id="upgrade">${plant?'Add 24 power capacity':'Upgrade'} · ${currency(price)}</button><p>${plant?'Upgrading raises the island’s power limit. Add live lines to reach buildings that are not connected.':'Upgrades double housing or jobs and increase power demand.'}</p>`:''}${e.t==='old'?'<button class="primary" id="clearInspect">Select demolish tool</button>':''}`);
+ showDialog(`<h2 id="dialogTitle">${title}</h2><p>${d?.desc||'An empty, weathered cottage. Demolish it to reclaim the lot.'}</p><div class="details"><span>Tile</span><b>${x}, ${z}</b>${roadside?`<span>Harbor connection</span><b>${connected(x,z,network())?'Connected':'Not connected'}</b><span>Electricity</span><b>${grid.powered.has(k)?'Powered':'Unpowered'}</b><span>Power needed</span><b>${powerUse[e.t]*e.lv} units</b>`:''}${e.t==='road'?`<span>Harbor connection</span><b>${network().has(k)?'Connected':'Not connected'}</b>`:''}${wire?`<span>Power line</span><b>${grid.liveLines.has(k)?'Live':'Offline'}</b>`:''}${plantDetails}${d?.gen?`<span>Output</span><b>${d.gen*e.lv} units</b>`:''}<span>Footprint</span><b>${shape(e).join(' × ')}</b>${d&&!['road','line'].includes(e.t)?`<span>Level</span><b>${e.lv}</b>`:''}${rotatable(e.t)?`<span>Orientation</span><b>${(e.r||0)*90}°</b>`:''}${e.t==='home'?`<span>Occupants</span><b>${occupants.length} / ${8*e.lv}</b>`:''}</div>${occupants.length?`<button class="primary" id="viewHousehold">View ${nameOf(occupants[0].id)} in the journal</button>`:''}${up?`<button class="primary" id="upgrade">${plant?'Add 24 power capacity':'Upgrade'} · ${currency(price)}</button><p>${plant?'Upgrading raises the island’s power limit. Add live lines to reach buildings that are not connected.':'Each level (up to 5) adds housing or jobs and uses more power.'}</p>`:''}${e.t==='old'?'<button class="primary" id="clearInspect">Select demolish tool</button>':''}`);
  if(occupants.length)$('#viewHousehold').onclick=()=>openResidents(occupants[0].id);
  if(up)$('#upgrade').onclick=()=>{if(city.cash<price){dialog.close();notify('Not enough funds for this upgrade.');return}const before=snapshot(`${title} upgrade`);city.cash-=price;e.lv++;dialog.close();finishEdit(before,x,z);notify(plant?`Plant upgraded · ${plantCapacity()} units of capacity.`:`${title} upgraded to level ${e.lv}.`)};
  if(e.t==='old')$('#clearInspect').onclick=()=>{dialog.close();setTool('clear')};
@@ -1111,9 +1086,9 @@ const SECS={garden:15,home:30,solar:45,cafe:60,wind:75,shop:90,workshop:120,tida
 const sites=()=>[city.tiles,...Object.values(city.others||{}).map(o=>o.tiles)].flatMap(t=>Object.values(t)).filter(e=>e.build);
 // Holiday weeks: name, token, collectible, ground tint, tint strength, falling shapes, building colors
 const SEASONS={christmas:['Christmas','🎄','candy canes',0xeef5fa,.6,'❄',[0xe0485a,0x49b36b,0xffd45c]],
- newyear:['New Year','🎉','party poppers',0x8d86c9,.3,'🎉🎊',[0xffd45c,0xb58cff,0x6fd0ee]],
+ newyear:['New Year','🎉','party poppers',0x8d86c9,.3,'',[0xffd45c,0xb58cff,0x6fd0ee]],
  valentine:["Valentine's Day",'💝','love letters',0xf2a7bd,.38,'',[0xe0485a,0xf59ac0,0xffffff]],
- patrick:["St. Patrick's Day",'🍀','lucky clovers',0x3fb45a,.45,'',[0x2f9e4f,0xffd45c,0x8fe08a]],
+ patrick:["St. Patrick's Day",'🍀','lucky clovers',0x3fb45a,.45,'🍀☘️',[0x2f9e4f,0xffd45c,0x8fe08a]],
  easter:['Easter','🥚','painted eggs',0xb8ee9c,.4,'',[0xf59ac0,0xfff1a8,0x9fd8ff]],
  july:['Fourth of July','🎆','sparklers',0x8fb4d8,.22,'',[0xd9404f,0xffffff,0x3f6fc4]],
  halloween:['Halloween','🎃','candy',0x6e4a86,.48,'',[0xe8822f,0x7a4bb0,0x2c2533]],
@@ -1203,7 +1178,7 @@ let grow=null,cars=[],trams=[],spinners=[],walkers=[],tileGrid;
 const roadMat=mat(0x737e76), stripes=mat(0xe5dcbc), hover=part('plane',flat(0xffd36e,.55),0,.075,0,CELL*.95,CELL*.95,1,-Math.PI/2,0,0,scene,false);hover.visible=false;
 const oldMat=mat(0xf9ce77);
 function cottage(x,z,e,powered){const abandoned=e.t==='old',level=e.lv, wall=abandoned?0xb6b8ad:e.t==='shop'?0xf3d2a0:level===2?0xe7ddd2:0xffedd0,roof=abandoned?0x747f78:e.t==='shop'?0x6e9a94:level===2?0x577f81:0xcd7259, win=abandoned?0x65736d:powered?litWindows:0x607879, trim=abandoned?0xd0cfc1:0xfff3d4, base=abandoned?0xc6c5ac:0xd8d0af;
- const h=level===2?2.25:1.42, isShop=e.t==='shop';
+ const h=level>1?2.25+(level-2)*.5:1.42, isShop=e.t==='shop';
  part('box',base,x,.078,z,CELL*.91,.095,CELL*.88);
  part('box',wall,x,.14+h/2,z-.12,1.69,h,1.5);
  part('roof',roof,x,.12+h+.29,z-.12,2.38,1.79,1.13,-Math.PI/2,0,0);
@@ -1212,7 +1187,7 @@ function cottage(x,z,e,powered){const abandoned=e.t==='old',level=e.lv, wall=aba
  part('box',abandoned?0x746d61:0x946c54,x-.45,.54,z+.647,.36,.73,.057);
  for(const a of [x+.11,x+.56]){part('box',trim,a,h*.57+.15,z+.646,.31,.42,.07);part('box',win,a,h*.57+.15,z+.687,.23,.33,.035)}
  part('box',trim,x+.852,h*.56+.13,z-.19,.07,.46,.56);part('box',win,x+.891,h*.56+.13,z-.19,.035,.35,.43);
- if(level===2)for(const a of [x-.45,x+.12,x+.57])part('box',win,a,1.81,z+.647,.24,.39,.05);
+ if(level>1)for(const a of [x-.45,x+.12,x+.57])part('box',win,a,1.81,z+.647,.24,.39,.05);
  if(isShop){for(let i=0;i<7;i++)part('box',i%2?0xfce8bc:0xc8775b,x-.76+.25*i,h*.65,z+.83,.25,.075,.53,-.24);part('box',trim,x,h*.91,z+.675,1.2,.22,.08)}
  if(abandoned){
   for(let i=0;i<4;i++)for(const t of [-1,1]){part('box',oldMat,x+t*1.112,.141,z-.84+i*.56,.047,.026,.33);part('box',oldMat,x-.84+i*.56,.141,z+t*1.112,.33,.026,.047)}
@@ -1304,7 +1279,7 @@ function communityGarden(){
 }
 function serviceBuilding(x,z,e,powered,w,h){
  const wide=w*CELL,deep=h*CELL,s=e.t, color={shop:0xe2aa71,civic:0xf1ddad,clinic:0xe8e3d0,workshop:0xb98160,library:0xccb6ad,cafe:0xedc3a1}[s],roof={shop:0x6e9284,civic:0x507a7a,clinic:0x9d5d55,workshop:0x646a66,library:0x705673,cafe:0xab5655}[s];
- const a=wide*.75,b=deep*.69, height=(e.lv===2?2.65:1.95)+(s==='civic'?.38:0),front=z+b/2;
+ const a=wide*.75,b=deep*.69, height=(1.95+(e.lv-1)*.65)+(s==='civic'?.38:0),front=z+b/2;
  part('box',0xd8c9ad,x,.13,z,wide-.28,.16,deep-.28);
  part('box',color,x,height/2+.16,z,a,height,b);
  part('box',roof,x,height+.27,z,a+.25,.27,b+.23);
@@ -2148,7 +2123,7 @@ async function encodeCode(tag,data){
 }
 async function decodeCode(tag,text){
  const m=String(text).replace(/\s+/g,'').match(/^([A-Z]+)-([ZP])-([A-Za-z0-9+/=]+)$/);
- if(!m||m[1]!==tag||m[3].length>400000)throw new Error('wrong code');
+ if(!m||m[1]!==tag||m[3].length>1000000)throw new Error('wrong code');
  let bytes=Uint8Array.from(atob(m[3]),c=>c.charCodeAt(0));
  if(m[2]==='Z')bytes=await pipe(bytes,new DecompressionStream('gzip'));
  if(bytes.length>3000000)throw new Error('too big');
@@ -2157,7 +2132,8 @@ async function decodeCode(tag,text){
 // Codes come from outside the game, so keep only known fields with sensible values.
 function cleanCity(d){
  if(!d||typeof d!=='object'||!d.tiles||typeof d.tiles!=='object')throw new Error('not a city');
- const c=fresh(),xy=k=>/^-?\d{1,2},-?\d{1,2}$/.test(k);
+ const c=fresh(),xy=k=>/^-?\d{1,3},-?\d{1,3}$/.test(k),hex=v=>/^#[0-9a-f]{6}$/i.test(v),
+  look=p=>p&&hex(p.a)&&hex(p.b)&&['smooth','brick','siding','tile','stucco'].includes(p.tex)?{a:p.a,b:p.b,tex:p.tex}:undefined;
  c.tiles={};
  for(const [k,e] of Object.entries(d.tiles)){
   if(!xy(k)||!e||!(e.t==='old'||e.t==='station'||(has(defs,e.t)&&defs[e.t].price&&!['road','line','tram'].includes(e.t))||e.t==='road'))continue;
@@ -2165,15 +2141,18 @@ function cleanCity(d){
   if(e.t==='station')c.tiles[k]={...westStation,lv:Math.floor(num(e.lv,1,9,1))};
   else{const [w,h]=e.t==='old'?[1,1]:oriented(e.t,r);c.tiles[k]={t:e.t,lv:Math.floor(num(e.lv,1,9,1)),w,h,r,fixed:!!e.fixed}}
  }
- c.tiles[stationKey]={...westStation,lv:c.tiles[stationKey]?.lv||1};
+ for(const [k,t] of Object.entries(c.tiles))for(const f of ['paint','ground']){const v=look(d.tiles[k]?.[f]);if(v)t[f]=v}
+ c.tiles[stationKey]={...c.tiles[stationKey],...westStation,lv:c.tiles[stationKey]?.lv||1};
+ c.ground=Object.fromEntries(Object.entries(d.ground||{}).filter(([k,v])=>xy(k)&&look(v)).map(([k,v])=>[k,look(v)]));
+ if(typeof d.season==='string'&&(d.season==='off'||has(SEASONS,d.season)))c.season=d.season;
  for(const m of ['lines','tracks'])c[m]=Object.fromEntries(Object.keys(d[m]||{}).filter(xy).map(k=>[k,true]));
  c.plots=Object.fromEntries(Object.keys(d.plots||{}).filter(id=>has(PLOTS,id)).map(id=>[id,true]));
  c.growth=Math.floor(num(d.growth,0,12,0));c.north=Math.floor(num(d.north,0,2,0));c.south=Math.floor(num(d.south,0,2,0));c.legacyNorth=!!d.legacyNorth;
- c.residents=(Array.isArray(d.residents)?d.residents:[]).slice(0,4000).filter(r=>r&&Number.isInteger(r.id)&&r.id>0&&r.id<1e7&&has(c.tiles,r.home)).map(r=>({id:r.id,home:r.home}));
- c.pop=c.residents.length;c.town=cleanTown(d.town);c.island=[1,2].includes(d.island)?d.island:0;c.rings=Math.floor(num(d.rings,0,1e4,0));c.day=Math.floor(num(d.day,1,1e7,1));
+ c.residents=(Array.isArray(d.residents)?d.residents:[]).slice(0,20000).filter(r=>r&&Number.isInteger(r.id)&&r.id>0&&r.id<1e7&&has(c.tiles,r.home)).map(r=>({id:r.id,home:r.home}));
+ c.pop=c.residents.length;c.town=cleanTown(d.town);c.island=[1,2].includes(d.island)?d.island:0;c.rings=Math.floor(num(d.rings,0,50,0));c.day=Math.floor(num(d.day,1,1e7,1));
  return c;
 }
-const islandData=()=>Object.fromEntries(['tiles','lines','tracks','plots','growth','north','south','legacyNorth','rings','residents','day','town','island'].map(k=>[k,city[k]]));
+const islandData=()=>Object.fromEntries(['tiles','lines','tracks','plots','growth','north','south','legacyNorth','rings','residents','day','town','island','ground','season'].map(k=>[k,city[k]]));
 function showCode(title,note,code){
  showDialog(`<h2 id="dialogTitle">${title}</h2><p>${note}</p><textarea id="codeBox" class="code-box" readonly></textarea><button class="primary" id="copyCode">Copy code</button>`);
  const box=$('#codeBox');box.value=code;
@@ -2548,7 +2527,7 @@ setInterval(tick,1000);
 const sky=document.createElement('canvas');sky.className='sky';document.body.append(sky);
 const g=sky.getContext('2d'),flakes=Array.from({length:36},()=>[Math.random(),Math.random(),Math.random()]);
 (function fall(t){requestAnimationFrame(fall);const s=season();if(sky.width!==innerWidth||sky.height!==innerHeight){sky.width=innerWidth;sky.height=innerHeight}g.clearRect(0,0,sky.width,sky.height);if(!s||!SEASONS[s][5])return;
- const shapes=[...SEASONS[s][5]];g.fillStyle='#fff';g.textAlign='center';
+ const shapes=SEASONS[s][5].replace(/\uFE0F/g,'').match(/./gu);g.fillStyle='#fff';g.textAlign='center';
  flakes.forEach(([x,y,z],i)=>{const py=(y+t/1000*(.02+z*.035))%1*sky.height,px=x*sky.width+Math.sin(t/900+z*9)*18;g.globalAlpha=.85;g.font=`${10+z*10}px sans-serif`;g.fillText(shapes[i%shapes.length],px,py)});
 })(0);
 /* photo mode */
@@ -2759,6 +2738,54 @@ const enterAlone=enterView;hvButton.onclick=()=>{keySound();enterAlone();spawnFo
 const talkCss=document.createElement('style');talkCss.textContent=`.say{position:absolute;transform:translate(-50%,-100%);width:190px;border:2px solid #fff;border-radius:16px;background:#000;color:#fff;cursor:pointer;touch-action:none;padding:8px 10px;font:13px/1.3 inherit;text-align:left;animation:pop .3s ease-out;z-index:3}.say[hidden]{display:none}.say::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}.say i{visibility:hidden;font-style:normal}.say *{pointer-events:none}.say b,.say span,.say em{display:block}.say em{margin-top:6px;color:#ffd45c;font-weight:700}
 .wishes{position:absolute;left:10px;top:calc(64px + env(safe-area-inset-top,0px));display:grid;gap:4px;pointer-events:none;max-width:60vw}.wishes div{background:#274b3fdd;color:#fff;border-radius:8px;padding:4px 8px;font-size:12px}
 @keyframes pop{from{scale:.3;opacity:0}70%{scale:1.08}to{scale:1;opacity:1}}@keyframes float{50%{translate:0 -5px}}@media(prefers-reduced-motion:reduce){.say{animation:none}}`;document.head.append(talkCss);
+/* ---- Harbor update ---- */
+{
+const add=(tab,id,label,price,w,h,power,icon,secs,desc,parts)=>{defs[id]={label,icon,color:'blue',price,size:[w,h],desc};DECOR[id]=[label,price,0,w,h,icon,parts];if(power)powerUse[id]=power;SECS[id]=secs;categories.find(c=>c.id===tab).tools.push(id)};
+const b=(c,x,y,z,w,h,d,g='box')=>[g,c,x,y,z,w,h,d];
+add('buildings','fire','Fire station',1500,2,2,4,'civic',60,'Puts out fires within 8 tiles.',[b(0xc9463d,0,.9,0,4,1.7,3.6),b(0xeeeeee,0,1.85,0,4.3,.2,3.9),b(0x333b44,-.9,.6,1.82,1.3,1.1,.1),b(0x333b44,.9,.6,1.82,1.3,1.1,.1),b(0xc9463d,1.4,2.7,-1,.8,1.6,.8)]);
+add('buildings','police','Police station',1400,2,1,3,'flag',60,'Adds happiness to homes within 8 tiles.',[b(0x3f5f95,0,.85,0,4,1.6,1.8),b(0xeeeeee,0,1.75,0,4.3,.2,2.1),b(0x4fb4ff,0,2,0,.5,.3,.5,'ball'),b(0x222a35,0,.5,.92,.7,.9,.08)]);
+add('buildings','hotel','Harbor hotel',2400,2,2,6,'home',120,'Brings tourists. Needs a road and power.',[b(0xf2d3a0,0,1.6,0,3.8,3.1,3),b(0xc66a50,0,3.3,0,4.2,.3,3.4),...[.9,1.8,2.7].map(y=>b(0x5f8fb8,0,y,1.52,3.2,.4,.08))]);
+add('transit','bus','Bus stop',250,1,1,0,'train',10,'Homes within 4 tiles are happier. Earns $25 a day.',[b(0x3f4a4a,-.7,.6,0,.1,1.2,.1),b(0x3f4a4a,.7,.6,0,.1,1.2,.1),b(0x3fb6b9,0,1.25,0,1.8,.12,.9),b(0x9a7048,0,.35,-.2,1.2,.12,.35),b(0xf2c14e,1,1.1,.4,.3,.3,.08)]);
+add('transit','metro','Metro station',4200,2,2,8,'train',180,'Homes within 8 tiles are happier. Earns $120 a day.',[b(0x8d9298,0,.2,0,4.4,.3,4.4),b(0x222a35,0,.4,.6,2,.2,2.4),b(0x6fd0ee,0,1.6,-1,3.4,.15,1.6),b(0x3f4a4a,-1.5,.9,-1,.15,1.5,.15),b(0x3f4a4a,1.5,.9,-1,.15,1.5,.15),b(0xd9404f,0,2.2,-1,.8,.8,.8,'ball')]);
+const built=t=>Object.entries(city.tiles).filter(([,e])=>e.t===t&&!e.build);
+const live=(t,s)=>built(t).filter(([k])=>!powerUse[t]||s.powered.has(k)&&connected(...tileXY(k),s.net));
+const near=(k,list,r)=>list.some(([j])=>distanceToLot(k,j)<=r);
+const stats0=stats;
+stats=()=>{const s=stats0(),decor=Object.entries(city.tiles).filter(([,e])=>DECOR[e.t]&&!defs[e.t].desc.match(/tiles|tourists/)),fire=live('fire',s),police=live('police',s),bus=live('bus',s),metro=live('metro',s),hotels=live('hotel',s),burning=Object.values(city.tiles).filter(e=>e.fire).length;
+ for(const p of s.people){const types=new Set(decor.filter(([j])=>distance(p.home,j)<=3).map(([,e])=>e.t));p.happiness=clamp(p.happiness+Math.min(12,types.size*2)+(near(p.home,fire,8)?3:0)+(near(p.home,police,8)?3:0)+(near(p.home,bus,4)?3:0)+(near(p.home,metro,8)?5:0)-burning*3,15,100)}
+ if(s.people.length)s.happiness=Math.round(sum(s.people,p=>p.happiness)/s.people.length);
+ const rooms=sum(hotels,([,e])=>20*e.lv),draw=8+decor.length+built('park').length*5+(s.transitIncome?20:0);
+ s.tourists=Math.min(rooms,draw);s.revenue=Math.max(15,s.revenue+s.tourists*6+bus.length*25+metro.length*120-burning*50);return s};
+const walk0=syncWalkers;
+syncWalkers=s=>{const h=live('hotel',s),park=built('park')[0]?.[0];walk0({...s,people:[...s.people.slice(0,30),...Array.from({length:h.length?Math.min(10,s.tourists||0):0},(_,i)=>({id:90002+i*4,home:h[i%h.length][0],park}))]})};
+const build0=build;
+build=(e,x,z,tx,tz)=>{build0(e,x,z,tx,tz);if(e.build||e.t==='road')return;const [w,h]=shape(e),cx=x+(w-1)*CELL/2,cz=z+(h-1)*CELL/2;
+ for(let i=2;i<(e.lv||1)&&e.t!=='station';i++)part('ball',0xffd45c,cx+(i-3)*.55,4.3,cz,.4,.4,.4);
+ if(e.fire)for(let i=0;i<5;i++)part('cone',i%2?0xff8a2a:0xffd45c,cx+(i-2)*.4,2.6+(i%2)*.4,cz,.7,1.3,.7)};
+const douse=e=>{delete e.fire;changed()};
+const act0=act;
+act=(x,z)=>{const e=city.tiles[lotAt(x,z)];if(!visiting&&e?.fire){if(city.cash<300){notify('Putting out a fire costs $300.');return}city.cash-=300;douse(e);notify('Fire put out.');return}act0(x,z)};
+setInterval(()=>{if(visiting||city.paused||document.hidden||window.introActive||Math.random()>.25)return;
+ const all=Object.entries(city.tiles).filter(([,e])=>powerUse[e.t]&&!e.build&&!e.fire&&e.t!=='fire');if(all.length<8)return;
+ const [k,e]=all[Math.floor(Math.random()*all.length)];e.fire=true;changed();
+ if(near(k,live('fire',powerGrid()&&stats()),8)){notify('Fire! The fire crew is on the way.');setTimeout(()=>douse(e),8000)}else notify('Fire! Tap the burning building to put it out ($300).')},90000);
+setTimeout(()=>{for(const e of Object.values(city.tiles))delete e.fire},0);
+const n=t=>built(t).length,lv=()=>Math.max(1,...Object.values(city.tiles).map(e=>e.lv||1)),caught=()=>Object.values(city.fish||{}).reduce((a,v)=>a+v,0);
+const IQ=[[1,'Aloha','Coco: “Visitors need somewhere to sleep!”',()=>n('hotel'),1,2000],[1,'Shade and sand','Coco: “Decorate the isle.”',()=>Object.keys(city.tiles).filter(k=>/oak|pine|blossom|umbrella|boat|flowers/.test(city.tiles[k].t)).length,8,2500],[1,'Safe shores','Coco: “Build a fire station.”',()=>n('fire'),1,3000],[1,'Island life','Coco: “Welcome 40 residents.”',()=>city.pop,40,6000],
+ [2,'Big city','Max: “A metro will keep us moving.”',()=>n('metro'),1,5000],[2,'Law and order','Max: “We need police.”',()=>n('police'),1,3000],[2,'Sky high','Max: “Take a building to level 5.”',lv,5,8000],[2,'Metropolis','Max: “Reach 100 residents.”',()=>city.pop,100,12000]];
+const ACH=[['First cast','Catch a fish',()=>caught()>0],['Angler','Catch 25 fish',()=>caught()>=25],['Full net','Find all 6 fish',()=>Object.keys(city.fish||{}).length>=6],['Neighborhood','50 residents',()=>city.pop>=50],['Tycoon','Hold $50,000',()=>city.cash>=50000],['Top floor','A level 5 building',()=>lv()>=5],['Hospitality','Open a hotel',()=>n('hotel')>0],['First responders','Fire and police stations',()=>n('fire')&&n('police')],['Commuter','Bus stop and metro',()=>n('bus')&&n('metro')],['Gardener','20 trees',()=>n('oak')+n('pine')+n('blossom')>=20]];
+setInterval(()=>{if(visiting)return;city.ach||={};ACH.forEach(([name,,ok])=>{if(!city.ach[name]&&ok()){city.ach[name]=1;give({gems:1});save();notify(`Achievement: ${name} +1 💎`)}})},3000);
+const journal=()=>{city.iq||={};const s=stats(),isle=city.island||0;
+ showDialog(`<h2 id="dialogTitle">Harbor journal</h2><p>Tourists today: ${s.tourists}</p><h3>Island quests</h3>${isle?IQ.map((q,i)=>q[0]!==isle?'':`<p><b>${q[1]}</b> ${q[2]} (${Math.min(q[3](),q[4])}/${q[4]}) <button class="toggle" data-iq="${i}" ${city.iq[i]||q[3]()<q[4]?'disabled':''}>${city.iq[i]?'Done':currency(q[5])}</button></p>`).join(''):'<p>Sail to Palm Isle or Metro Isle for new quests.</p>'}<h3>Achievements</h3>${ACH.map(([a,d])=>`<p>${city.ach?.[a]?'🏆':'🔒'} <b>${a}</b>: ${d}</p>`).join('')}`);
+ $$('[data-iq]').forEach(el=>el.onclick=()=>{const i=el.dataset.iq;if(city.iq[i])return;city.iq[i]=1;city.cash+=IQ[i][5];save();updateUI();journal()})};
+const FISH=[['Sardine',40,20],['Mackerel',25,40],['Snapper',18,80],['Tuna',10,200],['Swordfish',5,500],['Golden koi',2,2000]];
+const fishing=()=>{showDialog(`<h2 id="dialogTitle">Fishing pier</h2><p id="fishMsg">Cast, then tap Reel when you see the bite.</p><button class="primary" id="cast">Cast</button><p>${FISH.map(([f])=>`${f}: ${city.fish?.[f]||0}`).join(' · ')}</p>`);
+ const btn=$('#cast'),msg=$('#fishMsg');let state=0,timer;
+ btn.onclick=()=>{if(state===0){state=1;btn.textContent='Reel';msg.textContent='Waiting…';timer=setTimeout(()=>{state=2;msg.textContent='❗ BITE!';timer=setTimeout(()=>{state=0;btn.textContent='Cast';msg.textContent='It got away.'},900)},1500+Math.random()*3500);return}
+  clearTimeout(timer);const hit=state===2;state=0;btn.textContent='Cast';if(!hit){msg.textContent='Too soon!';return}
+  let r=Math.random()*100;const [f,,v]=FISH.find(q=>(r-=q[1])<=0)||FISH[0];(city.fish||={})[f]=(city.fish[f]||0)+1;city.cash+=v;save();updateUI();msg.textContent=`You caught a ${f}! +${currency(v)}`}};
+for(const [text,fn] of [['📖 Journal',journal],['🎣 Fish',fishing]]){const el=document.createElement('button');el.type='button';el.textContent=text;el.onclick=()=>{if(!visiting)fn()};hud.append(el)}
+}
 const initial=stats();houseResidents(initial.homes,Math.min(city.pop,initial.capacity),initial.powered);
 updatePrefs();applyLighting();applyMobile();rebuild();setTool('inspect');if(mobileOn()){guideOpen=false;$('#guide').hidden=true;$('#showGuide').hidden=false;resize()}syncSheet(true);updateUI();
 // After the intro: glide from far out down to the island, then show offline earnings.
